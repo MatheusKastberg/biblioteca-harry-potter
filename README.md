@@ -6,7 +6,9 @@ standalone) e consumindo dados reais da **PotterAPI**.
 
 O usuário toca em **“Buscar Livros”**, a aplicação consulta a API, lista todos os
 livros retornados (título e ano de publicação) e, ao selecionar um item, exibe um
-card Ionic com o título completo, o ano e a capa real do livro.
+card Ionic com o título completo, o ano, a capa real do livro e a **sinopse**
+(`description`). Um campo de pesquisa (`ion-searchbar`) permite filtrar a lista por
+título ou ano **sem** gerar novas requisições.
 
 ---
 
@@ -27,15 +29,35 @@ responsabilidades (páginas, serviços, modelos, pipes e estilos).
 - **Indicador de carregamento** (`ion-spinner`) exibido durante a requisição.
 - **Listagem dinâmica** de todos os livros retornados pela API usando `ion-list`,
   `ion-item` e a diretiva `*ngFor`.
-- **Listagem com apenas título e ano de publicação** — descrição, páginas e capa não
-  aparecem na lista.
+- **Listagem com apenas título e ano de publicação** — sinopse, descrição, páginas
+  e capa não aparecem na lista.
+- **Pesquisa manual** com `ion-searchbar`:
+  - aceita o **título completo**, qualquer **trecho do título** e o **ano de
+    publicação**;
+  - o filtro é aplicado **no cliente**, sobre a lista já carregada — digitar **nunca
+    dispara uma nova requisição HTTP**;
+  - a comparação **ignora maiúsculas/minúsculas** (`toLowerCase()`);
+  - ao limpar o campo (botão “X” ou botão **“Limpar pesquisa”**), **todos os livros
+    voltam a ser exibidos**;
+  - quando nada corresponde ao termo, é exibida uma **mensagem amigável** com o
+    termo pesquisado e a opção de limpar a pesquisa;
+  - um contador informa quantos livros estão sendo exibidos no momento.
 - **Extração robusta do ano** a partir do campo `releaseDate` (pipe
   `anoPublicacao`), funcionando com o formato da API (`Jun 26, 1997`) e também com
   datas ISO ou numéricas.
 - **Seleção de livro por clique/toque**, com indicação visual do item selecionado.
 - **Card de detalhes Ionic** (`ion-card`) exibido apenas após a seleção, contendo
-  somente título completo, ano de publicação e a imagem da capa (URL real da API,
-  com `alt` descritivo e proporção original preservada).
+  o título completo, o ano de publicação, a imagem da capa (URL real da API, com
+  `alt` descritivo e proporção original preservada) e a **seção “Sinopse”**.
+- **Sinopse** com a descrição real retornada pela API (`description`):
+  - o texto é apresentado em parágrafo justificado e com entrelinha confortável;
+  - descrições extensas (> 280 caracteres) são exibidas de forma resumida, com o
+    botão **“Ler mais”** / **“Ler menos”**;
+  - a sinopse é **reiniciada e atualizada automaticamente** ao selecionar outro
+    livro;
+  - quando a descrição não existe na API, é exibida a mensagem *“A sinopse deste
+    livro não está disponível na biblioteca.”* — nenhuma descrição é inventada ou
+    fixada no código.
 - **Tratamento de erros** com mensagens amigáveis em português para falha de
   conexão, recurso não encontrado (404) e erro de servidor (5xx).
 - **Botão “Tentar novamente”** para repetir a busca após um erro.
@@ -77,12 +99,14 @@ Campos relevantes utilizados pela aplicação:
 
 | Campo | Uso na aplicação |
 |---|---|
-| `title` | Título exibido na listagem e no card de detalhes |
+| `title` | Título exibido na listagem, na pesquisa e no card de detalhes |
+| `originalTitle` | Título original — usado como alternativa na pesquisa |
 | `releaseDate` | Data de publicação — o **ano** é extraído a partir deste campo |
 | `cover` | URL da capa exibida no card de detalhes |
+| `description` | Texto da **sinopse** exibida no card de detalhes |
 
-Nenhum título, ano ou URL de capa foi escrito manualmente no código: todos os dados
-exibidos vêm da resposta real da API.
+Nenhum título, ano, sinopse ou URL de capa foi escrito manualmente no código: todos
+os dados exibidos vêm da resposta real da API.
 
 ---
 
@@ -124,10 +148,10 @@ biblioteca-harry-potter/
 │   │   ├── services/
 │   │   │   └── livros.service.ts         # Comunicação HTTP com a PotterAPI
 │   │   ├── pipes/
-│   │   │   └── ano-publicacao.pipe.ts    # Extração do ano a partir de releaseDate
+│   │   │   └── ano-publicacao.pipe.ts    # Extração do ano (pipe + função extrairAno)
 │   │   ├── pages/
 │   │   │   └── home/
-│   │   │       ├── home.page.ts          # Lógica da tela (estado e eventos)
+│   │   │       ├── home.page.ts          # Lógica da tela (estado, pesquisa, eventos)
 │   │   │       ├── home.page.html        # Template (interpolação, *ngIf, *ngFor)
 │   │   │       ├── home.page.scss        # Estilos isolados da página
 │   │   │       ├── home.module.ts        # NgModule da página
@@ -205,15 +229,56 @@ npm run build
 5. No `subscribe()`, o callback `next` recebe o array da API e o assigna a
    `this.livros`; o callback `error` exibe a mensagem amigável em `this.erro`.
    Em ambos os casos `carregando` volta para `false`.
-6. O template itera a lista com `*ngFor="let livro of livros"` dentro de um
+6. O template itera a lista com `*ngFor="let livro of livrosFiltrados"` dentro de um
    `ion-list`, renderizando um `ion-item` para cada livro.
 7. Se o usuário clicar novamente enquanto a busca está em andamento, o método
    retorna imediatamente (`if (this.carregando) { return; }`), evitando
    requisições duplicadas.
 
 Cada item da lista exibe **exclusivamente** o título (`{{ livro.title }}`) e o ano
-(`{{ livro.releaseDate | anoPublicacao }}`). Descrição, quantidade de páginas e
+(`{{ livro.releaseDate | anoPublicacao }}`). Sinopse, quantidade de páginas e
 capa não são exibidas na listagem.
+
+## Como a pesquisa manual funciona
+
+A pesquisa é feita **no cliente**, sobre o array `livros` já carregado — por isso
+**digitar nunca dispara uma nova requisição à PotterAPI**.
+
+- O `ion-searchbar` usa `[(ngModel)]="termoBusca"` (o `FormsModule` já é
+  importado pelo `HomePageModule`). O Ionic registra o
+  `TextValueAccessorDirective` para `ion-searchbar`, portanto o modelo é
+  atualizado a cada tecla digitada.
+- A listagem percorre `livrosFiltrados`, um *getter* da `HomePage` que aplica o
+  filtro:
+
+  ```ts
+  const termo = this.termoBusca.trim().toLowerCase();
+
+  if (!termo) {
+    return this.livros;          // campo vazio => todos os livros
+  }
+
+  return this.livros.filter((livro: Livro) => {
+    const titulo = (livro.title ?? '').toLowerCase();
+    const tituloOriginal = (livro.originalTitle ?? '').toLowerCase();
+    const ano = extrairAno(livro.releaseDate);
+
+    return titulo.includes(termo) || tituloOriginal.includes(termo) || ano.includes(termo);
+  });
+  ```
+
+  - `toLowerCase()` em ambos os lados garante a **insensibilidade a
+    maiúsculas/minúsculas**;
+  - `includes()` permite buscar pelo **título completo** ou por **qualquer
+    trecho** dele;
+  - a comparação com o ano (extraído de `releaseDate` pela mesma função usada
+    pelo pipe) permite buscar por **ano de publicação**;
+  - com o termo vazio, o getter devolve a lista inteira.
+- Quando `livrosFiltrados` fica vazio, o template exibe o painel
+  `.no-results` com a mensagem **“Nenhum livro encontrado”**, o termo pesquisado
+  e o botão **“Limpar pesquisa”** (`limparPesquisa()` define `termoBusca = ''`).
+- O botão **“X”** nativo do `ion-searchbar` também é tratado
+  (`(ionClear)="limparPesquisa()"`), restaurando a lista completa.
 
 ## Como o ano de publicação é extraído
 
@@ -228,6 +293,11 @@ O campo `releaseDate` da PotterAPI chega como texto (`"Jun 26, 1997"`). O pipe
 3. Se nenhuma correspondência for encontrada, tenta converter a string com
    `new Date(...)` e usa `getFullYear()`.
 4. Se também não for possível, retorna string vazia.
+
+A implementação está na função `extrairAno()`, exportada pelo mesmo arquivo do
+pipe. Assim, o pipe (usado na listagem e no card) e a pesquisa manual (que
+compara o ano digitado) **compartilham exatamente a mesma lógica**, sem
+duplicação de código.
 
 Como o mesmo pipe é usado na listagem e no card de detalhes, o ano exibido é
 sempre consistente e nunca é duplicado em outro campo.
@@ -249,6 +319,25 @@ sempre consistente e nunca é duplicado em outro campo.
 - O item selecionado recebe realce visual por meio da classe
   `book-item--selected` (dourado + barra lateral).
 
+### A seção “Sinopse”
+
+A sinopse vem do campo `description` da PotterAPI e **só aparece no card do
+livro selecionado** — nunca na listagem.
+
+- `descricaoDoLivro()` devolve a descrição do livro selecionado já sem espaços
+  desnecessários (`trim()`), ou `''` quando o campo não existe na resposta.
+- `temDescricao()` indica se há sinopse; quando não há, o template exibe a
+  mensagem *“A sinopse deste livro não está disponível na biblioteca.”*.
+- `descricaoLonga()` compara o tamanho do texto com `limiteDescricao` (280
+  caracteres). Se for extensa, aparece o botão **“Ler mais”** / **“Ler menos”**
+  (`alternarDescricao()` alterna a flag `descricaoExpandida`).
+- `descricaoExibida()` devolve o texto completo quando expandido; caso
+  contrário, devolve um resumo que termina em uma palavra completa, seguido de
+  reticências (`…`).
+- `selecionarLivro()` redefine `descricaoExpandida = false`, garantindo que a
+  sinopse do novo livro comece sempre no estado resumido e que o botão volte a
+  exibir **“Ler mais”**.
+
 ---
 
 ## Testes automatizados
@@ -266,9 +355,16 @@ ambiente **jsdom**, cobrindo:
 - **`src/app/pages/home/home.page.spec.ts`** — ausência de requisição antes do
   clique, disparo da busca, estado de carregamento, bloqueio de requisições
   duplicadas, tratamento de erro, renderização da listagem via `*ngFor` e
-  exibição/atualização do card de detalhes.
+  exibição/atualização do card de detalhes; **pesquisa manual** (título
+  completo, trecho parcial, ano, insensibilidade a maiúsculas/minúsculas,
+  limpeza do campo, mensagem de “nenhum resultado”, ausência de novas requisições
+  durante a digitação e vínculo `ionInput` → `ngModel`) e **sinopse**
+  (apresentação, atualização automática ao trocar de livro, ausência na
+  listagem, “Ler mais”/“Ler menos”, reinício ao trocar de livro e mensagem
+  para descrição indisponível).
 - **`src/app/pipes/ano-publicacao.pipe.spec.ts`** — extração do ano em todos os
-  formatos de data retornados pela API e em formatos alternativos.
+  formatos de data retornados pela API e em formatos alternativos, incluindo a
+  função `extrairAno()` compartilhada com a pesquisa.
 - **`src/app/app.component.spec.ts`** — criação do componente raiz.
 
 Verificação de estilo (ESLint + angular-eslint):
@@ -289,13 +385,19 @@ npm run lint
 4. Clique em **“Buscar Livros”**: um `ion-spinner` aparece durante a requisição e a
    listagem é preenchida com os 8 livros reais da API, mostrando apenas
    título e ano.
-5. Toque em um livro da lista: o card de detalhes passa a exibir título, ano e a
-   capa real. Toque em outro livro e verifique que o card é atualizado
-   imediatamente.
-6. Teste o tratamento de erro desligando a rede (DevTools → *Offline*) e clique
+5. **Teste a pesquisa**: digite no campo de pesquisa um trecho do título
+   (`chamber`), o título completo ou um ano (`2007`). A lista é filtrada
+   imediatamente e **nenhuma requisição extra** aparece no *Network*. Use o botão
+   “X” ou **“Limpar pesquisa”** para voltar a ver os 8 livros.
+6. Digite um termo inexistente: deve aparecer a mensagem **“Nenhum livro
+   encontrado”** com a opção de limpar a pesquisa.
+7. Toque em um livro da lista: o card de detalhes passa a exibir título, ano, a
+   capa real e a **Sinopse**. Use **“Ler mais”** para ler a descrição completa e
+   toque em outro livro para ver a sinopse ser atualizada automaticamente.
+8. Teste o tratamento de erro desligando a rede (DevTools → *Offline*) e clique
    em **“Buscar Livros”**: deve aparecer a mensagem amigável e o botão
    **“Tentar novamente”**.
-7. Redimensione a janela (ou use o modo dispositivo do DevTools) para conferir o
+9. Redimensione a janela (ou use o modo dispositivo do DevTools) para conferir o
    layout responsivo: uma coluna no celular e duas colunas (lista + card) a
    partir de 900px.
 

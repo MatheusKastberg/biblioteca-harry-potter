@@ -1,4 +1,4 @@
-import { AnoPublicacaoPipe } from './ano-publicacao.pipe';
+import { AnoPublicacaoPipe, extrairAno } from './ano-publicacao.pipe';
 
 describe('AnoPublicacaoPipe', () => {
   let pipe: AnoPublicacaoPipe;
@@ -36,5 +36,14 @@ describe('AnoPublicacaoPipe', () => {
     expect(pipe.transform(null)).toBe('');
     expect(pipe.transform(undefined)).toBe('');
     expect(pipe.transform('sem data')).toBe('');
+  });
+
+  it('deve expor a mesma lógica de extração na função extrairAno', () => {
+    expect(extrairAno('Jun 26, 1997')).toBe('1997');
+    expect(extrairAno('2016-07-30')).toBe('2016');
+    expect(extrairAno('26/06/1997')).toBe('1997');
+    expect(extrairAno('')).toBe('');
+    expect(extrairAno(null)).toBe('');
+    expect(extrairAno(undefined)).toBe('');
   });
 });

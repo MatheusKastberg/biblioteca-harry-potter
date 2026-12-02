@@ -13,6 +13,14 @@ describe('HomePage', () => {
 
   const url = 'https://potterapi-fedeperin.vercel.app/en/books';
 
+  /** Descrição extensa usada para validar o botão "Ler mais". */
+  const descricaoLonga =
+    'Harry Potter nunca imaginaria que as férias na casa dos seus tios seriam ' +
+    'transformadas em uma aventura extraordinária. Ao descobrir que é um mago, ' +
+    'ele ingressa em Hogwarts, uma escola de magia e feitiçaria, onde conhecerá ' +
+    'amigos inseparáveis, Professor Dumbledore e as perigosas provas que marcam ' +
+    'o início de uma saga que mudará para sempre o mundo da magia.';
+
   const livrosFake: Livro[] = [
     {
       number: 1,
@@ -29,12 +37,19 @@ describe('HomePage', () => {
       title: 'Harry Potter and the Chamber of Secrets',
       originalTitle: 'Harry Potter and the Chamber of Secrets',
       releaseDate: 'Jul 2, 1998',
-      description: 'Descrição de exemplo',
+      description: descricaoLonga,
       pages: 251,
       cover: 'https://raw.githubusercontent.com/fedeperin/potterapi/main/public/images/covers/2.png',
       index: 1,
     },
   ];
+
+  /** Carrega a lista de livros de exemplo e atualiza a view. */
+  function carregarLivros(livros: Livro[] = livrosFake): void {
+    component.buscarLivros();
+    httpMock.expectOne(url).flush(livros);
+    fixture.detectChanges();
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -138,5 +153,205 @@ describe('HomePage', () => {
     expect(itens.length).toBe(2);
     expect(itens[0].textContent).toContain('Harry Potter and the Sorcerer\'s Stone');
     expect(itens[0].textContent).toContain('1997');
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Pesquisa manual                                                     */
+  /* ------------------------------------------------------------------ */
+
+  it('deve exibir o campo de pesquisa com ion-searchbar', () => {
+    expect(fixture.nativeElement.querySelector('ion-searchbar')).not.toBeNull();
+  });
+
+  it('deve filtrar os livros pelo título completo', () => {
+    carregarLivros();
+
+    component.termoBusca = 'Harry Potter and the Chamber of Secrets';
+    fixture.detectChanges();
+
+    expect(component.livrosFiltrados.length).toBe(1);
+    expect(component.livrosFiltrados[0].title).toBe('Harry Potter and the Chamber of Secrets');
+    expect(fixture.nativeElement.querySelectorAll('ion-item.book-item').length).toBe(1);
+  });
+
+  it('deve filtrar os livros por trecho parcial do título', () => {
+    carregarLivros();
+
+    component.termoBusca = 'chamber';
+    fixture.detectChanges();
+
+    expect(component.livrosFiltrados.length).toBe(1);
+    expect(component.livrosFiltrados[0].number).toBe(2);
+  });
+
+  it('deve filtrar os livros pelo ano de publicação', () => {
+    carregarLivros();
+
+    component.termoBusca = '1997';
+    fixture.detectChanges();
+
+    expect(component.livrosFiltrados.length).toBe(1);
+    expect(component.livrosFiltrados[0].title).toContain('Sorcerer');
+  });
+
+  it('deve ignorar diferenças entre maiúsculas e minúsculas', () => {
+    carregarLivros();
+
+    component.termoBusca = 'HARRY POTTER AND THE SORCERER\'S STONE';
+    fixture.detectChanges();
+
+    expect(component.livrosFiltrados.length).toBe(1);
+    expect(component.livrosFiltrados[0].number).toBe(1);
+  });
+
+  it('deve apresentar todos os livros novamente ao limpar a pesquisa', () => {
+    carregarLivros();
+
+    component.termoBusca = 'chamber';
+    fixture.detectChanges();
+    expect(component.livrosFiltrados.length).toBe(1);
+
+    component.limparPesquisa();
+    fixture.detectChanges();
+
+    expect(component.termoBusca).toBe('');
+    expect(component.livrosFiltrados.length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('ion-item.book-item').length).toBe(2);
+  });
+
+  it('deve apresentar mensagem amigável quando nenhum resultado for encontrado', () => {
+    carregarLivros();
+
+    component.termoBusca = 'livro-que-nao-existe';
+    fixture.detectChanges();
+
+    const mensagem = fixture.nativeElement.querySelector('.no-results');
+    expect(mensagem).not.toBeNull();
+    expect(mensagem.textContent).toContain('Nenhum livro encontrado');
+    expect(mensagem.textContent).toContain('livro-que-nao-existe');
+    expect(fixture.nativeElement.querySelectorAll('ion-item.book-item').length).toBe(0);
+  });
+
+  it('não deve realizar novas requisições durante a digitação da pesquisa', () => {
+    carregarLivros();
+
+    component.termoBusca = 'h';
+    fixture.detectChanges();
+    component.termoBusca = 'ha';
+    fixture.detectChanges();
+    component.termoBusca = 'har';
+    fixture.detectChanges();
+
+    httpMock.expectNone(url);
+  });
+
+  it('deve atualizar o modelo a partir do evento ionInput do ion-searchbar', () => {
+    carregarLivros();
+
+    const searchbar = fixture.nativeElement.querySelector('ion-searchbar');
+    searchbar.value = '1998';
+    searchbar.dispatchEvent(new CustomEvent('ionInput'));
+    fixture.detectChanges();
+
+    expect(component.termoBusca).toBe('1998');
+    expect(component.livrosFiltrados.length).toBe(1);
+    expect(component.livrosFiltrados[0].number).toBe(2);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Sinopse no card de detalhes                                         */
+  /* ------------------------------------------------------------------ */
+
+  it('deve exibir a sinopse do livro selecionado no card de detalhes', () => {
+    carregarLivros();
+
+    component.selecionarLivro(livrosFake[0]);
+    fixture.detectChanges();
+
+    const sinopse = fixture.nativeElement.querySelector('.synopsis');
+    expect(sinopse).not.toBeNull();
+    expect(sinopse.textContent).toContain('Sinopse');
+    expect(sinopse.textContent).toContain('Descrição de exemplo');
+  });
+
+  it('deve atualizar a sinopse automaticamente ao selecionar outro livro', () => {
+    carregarLivros();
+
+    component.selecionarLivro(livrosFake[0]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.synopsis').textContent).toContain('Descrição de exemplo');
+
+    component.selecionarLivro(livrosFake[1]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.synopsis').textContent).toContain('Harry Potter nunca imaginaria');
+  });
+
+  it('não deve exibir a sinopse na listagem principal', () => {
+    carregarLivros();
+
+    component.selecionarLivro(livrosFake[0]);
+    fixture.detectChanges();
+
+    const lista = fixture.nativeElement.querySelector('.book-list');
+    expect(lista.textContent).not.toContain('Descrição de exemplo');
+    expect(lista.querySelector('.synopsis')).toBeNull();
+  });
+
+  it('deve resumir sinopses extensas e exibir o botão "Ler mais"', () => {
+    carregarLivros();
+
+    component.selecionarLivro(livrosFake[1]);
+    fixture.detectChanges();
+
+    const botao = fixture.nativeElement.querySelector('.toggle-description-button');
+    expect(botao).not.toBeNull();
+    expect(botao.textContent).toContain('Ler mais');
+    expect(component.descricaoLonga()).toBe(true);
+    expect(component.descricaoExibida().length).toBeLessThan(descricaoLonga.length);
+    expect(component.descricaoExibida().endsWith('…')).toBe(true);
+  });
+
+  it('deve exibir a sinopse completa ao alternar "Ler mais" e "Ler menos"', () => {
+    carregarLivros();
+
+    component.selecionarLivro(livrosFake[1]);
+    fixture.detectChanges();
+
+    component.alternarDescricao();
+    fixture.detectChanges();
+
+    expect(component.descricaoExpandida).toBe(true);
+    expect(component.descricaoExibida()).toBe(descricaoLonga);
+    expect(fixture.nativeElement.querySelector('.toggle-description-button').textContent).toContain('Ler menos');
+
+    component.alternarDescricao();
+    fixture.detectChanges();
+
+    expect(component.descricaoExpandida).toBe(false);
+    expect(fixture.nativeElement.querySelector('.toggle-description-button').textContent).toContain('Ler mais');
+  });
+
+  it('deve reiniciar a sinopse expandida ao selecionar outro livro', () => {
+    carregarLivros();
+
+    component.selecionarLivro(livrosFake[1]);
+    component.alternarDescricao();
+    expect(component.descricaoExpandida).toBe(true);
+
+    component.selecionarLivro(livrosFake[0]);
+    expect(component.descricaoExpandida).toBe(false);
+  });
+
+  it('deve apresentar mensagem apropriada quando a descrição estiver indisponível', () => {
+    const livroSemDescricao: Livro = { ...livrosFake[0], description: '' };
+    carregarLivros([livroSemDescricao]);
+
+    component.selecionarLivro(livroSemDescricao);
+    fixture.detectChanges();
+
+    expect(component.temDescricao()).toBe(false);
+    const sinopse = fixture.nativeElement.querySelector('.synopsis');
+    expect(sinopse.textContent).toContain('não está disponível');
+    expect(fixture.nativeElement.querySelector('.toggle-description-button')).toBeNull();
   });
 });

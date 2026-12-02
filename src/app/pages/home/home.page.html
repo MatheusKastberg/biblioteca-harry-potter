@@ -13,7 +13,7 @@
       <h1 id="app-title" class="hero-title">Biblioteca Harry Potter</h1>
       <p class="hero-description">
         Explore a coleção completa de livros de Harry Potter e escolha o seu
-        favorito para conhecer a capa e o ano de publicação.
+        favorito para conhecer a capa, o ano de publicação e a sinopse.
       </p>
 
       <ion-button
@@ -25,6 +25,31 @@
         <ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon>
         Buscar Livros
       </ion-button>
+    </section>
+
+    <!-- Pesquisa manual: filtra a lista já carregada, sem novas requisições -->
+    <section class="filter-panel" aria-label="Pesquisar livros na biblioteca">
+      <ion-searchbar
+        class="book-searchbar"
+        name="termoBusca"
+        [(ngModel)]="termoBusca"
+        (ionClear)="limparPesquisa()"
+        placeholder="Pesquisar por título ou ano"
+        aria-label="Pesquisar livros por título ou ano de publicação"
+        autocapitalize="off"
+        autocomplete="off"
+        spellcheck="false"
+        debounce="0">
+      </ion-searchbar>
+
+      <p class="filter-hint" *ngIf="livros.length === 0">
+        Toque em <strong>Buscar Livros</strong> para carregar a coleção e filtrá-la aqui.
+      </p>
+
+      <p class="filter-hint" *ngIf="livros.length > 0">
+        Exibindo <strong>{{ livrosFiltrados.length }}</strong> de
+        <strong>{{ livros.length }}</strong> livros.
+      </p>
     </section>
 
     <!-- Estado inicial: convida o usuário a explorar a biblioteca -->
@@ -69,7 +94,7 @@
 
         <ion-list class="book-list">
           <ion-item
-            *ngFor="let livro of livros"
+            *ngFor="let livro of livrosFiltrados"
             button
             detail="true"
             class="book-item"
@@ -81,6 +106,22 @@
             </ion-label>
           </ion-item>
         </ion-list>
+
+        <!-- Nenhum livro corresponde ao termo digitado -->
+        <div class="no-results" *ngIf="livrosFiltrados.length === 0" role="status">
+          <div class="no-results-icon" aria-hidden="true">
+            <ion-icon name="search-outline"></ion-icon>
+          </div>
+          <h3 class="no-results-title">Nenhum livro encontrado</h3>
+          <p class="no-results-text">
+            Não encontramos livros para <strong>“{{ termoBusca }}”</strong>.
+            Tente outro título ou ano de publicação.
+          </p>
+          <ion-button class="clear-filter-button" fill="outline" shape="round" size="small" (click)="limparPesquisa()">
+            <ion-icon slot="start" name="close-circle-outline" aria-hidden="true"></ion-icon>
+            Limpar pesquisa
+          </ion-button>
+        </div>
       </div>
 
       <!-- Card de detalhes do livro selecionado -->
@@ -98,6 +139,32 @@
                 [src]="livroSelecionado.cover"
                 [alt]="'Capa do livro ' + livroSelecionado.title" />
             </div>
+
+            <!-- Sinopse: descrição real retornada pela PotterAPI -->
+            <section class="synopsis" aria-labelledby="synopsis-title">
+              <h3 id="synopsis-title" class="synopsis-title">
+                <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+                Sinopse
+              </h3>
+
+              <p class="synopsis-text synopsis-text--empty" *ngIf="!temDescricao()">
+                A sinopse deste livro não está disponível na biblioteca.
+              </p>
+
+              <ng-container *ngIf="temDescricao()">
+                <p class="synopsis-text">{{ descricaoExibida() }}</p>
+
+                <ion-button
+                  *ngIf="descricaoLonga()"
+                  class="toggle-description-button"
+                  fill="clear"
+                  size="small"
+                  [attr.aria-expanded]="descricaoExpandida"
+                  (click)="alternarDescricao()">
+                  {{ descricaoExpandida ? 'Ler menos' : 'Ler mais' }}
+                </ion-button>
+              </ng-container>
+            </section>
           </ion-card-content>
         </ion-card>
 
