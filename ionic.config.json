@@ -1,0 +1,7 @@
+{
+  "name": "biblioteca-harry-potter",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

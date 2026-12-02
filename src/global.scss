@@ -1,0 +1,63 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Regras globais da aplicação. A identidade visual (biblioteca mágica) é
+ * definida aqui e complementada pelos estilos isolados de cada página.
+ * ----------------------------------------------------------------------------
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Paleta escura fixa: a biblioteca themed é sempre escura, independentemente
+ * da preferência de tema do sistema operacional.
+ */
+@import "@ionic/angular/css/palettes/dark.always.css";
+
+/* ---------- Base global ---------- */
+
+html,
+body {
+  background-color: #0a0f1f;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+ion-content {
+  --background: linear-gradient(180deg, #0a0f1f 0%, #0d1428 55%, #0a0f1f 100%);
+}
+
+/* Foco visível para navegação por teclado */
+ion-button:focus-visible,
+ion-item:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #e8cf94;
+  outline-offset: 2px;
+}
+
+/* Respeita usuários que preferem menos animação */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

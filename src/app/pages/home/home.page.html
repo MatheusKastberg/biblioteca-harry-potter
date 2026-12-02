@@ -1,0 +1,121 @@
+<ion-header class="app-header">
+  <ion-toolbar>
+    <ion-title class="app-title">Biblioteca Hogwarts</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page-container">
+
+    <!-- Título da aplicação e ação principal -->
+    <section class="hero" aria-labelledby="app-title">
+      <p class="hero-eyebrow">Encontre sua próxima aventura</p>
+      <h1 id="app-title" class="hero-title">Biblioteca Harry Potter</h1>
+      <p class="hero-description">
+        Explore a coleção completa de livros de Harry Potter e escolha o seu
+        favorito para conhecer a capa e o ano de publicação.
+      </p>
+
+      <ion-button
+        class="search-button"
+        expand="block"
+        shape="round"
+        [disabled]="carregando"
+        (click)="buscarLivros()">
+        <ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon>
+        Buscar Livros
+      </ion-button>
+    </section>
+
+    <!-- Estado inicial: convida o usuário a explorar a biblioteca -->
+    <section class="state-panel" *ngIf="!buscaRealizada && !carregando && !erro">
+      <div class="state-icon" aria-hidden="true">
+        <ion-icon name="library-outline"></ion-icon>
+      </div>
+      <h2 class="state-title">A biblioteca está esperando por você</h2>
+      <p class="state-text">
+        Toque em <strong>Buscar Livros</strong> para consultar a coleção na
+        PotterAPI. Os livros aparecerão aqui com título e ano de publicação.
+      </p>
+    </section>
+
+    <!-- Indicador de carregamento -->
+    <section class="state-panel" *ngIf="carregando" aria-live="polite">
+      <ion-spinner class="loading-spinner" name="crescent" aria-hidden="true"></ion-spinner>
+      <h2 class="state-title">Consultando a biblioteca...</h2>
+      <p class="state-text">Estamos buscando os livros na PotterAPI. Só um instante.</p>
+    </section>
+
+    <!-- Mensagem de erro com opção de tentar novamente -->
+    <section class="state-panel error-panel" *ngIf="erro" role="alert">
+      <div class="state-icon error-icon" aria-hidden="true">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+      </div>
+      <h2 class="state-title">Não foi possível carregar os livros</h2>
+      <p class="state-text">{{ erro }}</p>
+      <ion-button class="retry-button" fill="outline" shape="round" (click)="buscarLivros()">
+        <ion-icon slot="start" name="refresh-outline" aria-hidden="true"></ion-icon>
+        Tentar novamente
+      </ion-button>
+    </section>
+
+    <!-- Área da listagem de livros e do card de detalhes -->
+    <section class="library-layout" *ngIf="buscaRealizada && !carregando && !erro && livros.length > 0">
+      <div class="library-list-area">
+        <h2 class="section-title">
+          <ion-icon name="book-outline" aria-hidden="true"></ion-icon>
+          Livros encontrados
+        </h2>
+
+        <ion-list class="book-list">
+          <ion-item
+            *ngFor="let livro of livros"
+            button
+            detail="true"
+            class="book-item"
+            [class.book-item--selected]="livroSelecionado?.number === livro.number"
+            (click)="selecionarLivro(livro)">
+            <ion-label class="book-item-label">
+              <h2 class="book-item-title">{{ livro.title }}</h2>
+              <p class="book-item-year">{{ livro.releaseDate | anoPublicacao }}</p>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </div>
+
+      <!-- Card de detalhes do livro selecionado -->
+      <div class="details-area">
+        <ion-card class="details-card" *ngIf="livroSelecionado">
+          <ion-card-header>
+            <ion-card-title class="details-title">{{ livroSelecionado.title }}</ion-card-title>
+            <ion-card-subtitle class="details-year">{{ livroSelecionado.releaseDate | anoPublicacao }}</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <div class="cover-wrapper">
+              <img
+                class="cover-image"
+                [src]="livroSelecionado.cover"
+                [alt]="'Capa do livro ' + livroSelecionado.title" />
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <div class="details-placeholder" *ngIf="!livroSelecionado">
+          <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+          <p>Selecione um livro na lista para ver os detalhes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- books returned empty -->
+    <section class="state-panel" *ngIf="buscaRealizada && !carregando && !erro && livros.length === 0">
+      <div class="state-icon" aria-hidden="true">
+        <ion-icon name="file-tray-outline"></ion-icon>
+      </div>
+      <h2 class="state-title">Nenhum livro encontrado</h2>
+      <p class="state-text">A biblioteca não retornou livros. Tente buscar novamente.</p>
+    </section>
+
+  </div>
+</ion-content>

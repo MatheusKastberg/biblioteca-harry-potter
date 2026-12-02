@@ -1,0 +1,49 @@
+{
+  "name": "biblioteca-harry-potter",
+  "version": "1.0.0",
+  "author": "",
+  "description": "Biblioteca de livros de Harry Potter consumindo a PotterAPI com Ionic, Angular e NgModules",
+  "homepage": "https://potterapi-fedeperin.vercel.app/en/books",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "ng lint"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "20.3.35",
+    "@angular/compiler": "20.3.35",
+    "@angular/core": "20.3.35",
+    "@angular/forms": "20.3.35",
+    "@angular/platform-browser": "20.3.35",
+    "@angular/platform-browser-dynamic": "20.3.35",
+    "@angular/router": "20.3.35",
+    "@ionic/angular": "8.8.21",
+    "ionicons": "^8.1.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "20.3.43",
+    "@angular/cli": "20.3.43",
+    "@angular/compiler-cli": "20.3.35",
+    "@angular/language-service": "20.3.35",
+    "@ionic/angular-toolkit": "12.3.0",
+    "angular-eslint": "20.7.0",
+    "eslint": "^9.39.0",
+    "jsdom": "^26.1.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "tinypool": "^2.2.0",
+    "tar": "7.5.21",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
+  }
+}

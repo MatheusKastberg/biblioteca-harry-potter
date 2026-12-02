@@ -1,0 +1,81 @@
+/*
+ * Tema da Biblioteca Harry Potter
+ * ----------------------------------------------------------------------------
+ * Paleta inspirada em bibliotecas mágicas: azul-marinho profundo, vinho,
+ * detalhes dourados e tons de pergaminho.
+ * ----------------------------------------------------------------------------
+ */
+
+/* Cores Ionic da aplicação */
+:root {
+  --ion-color-primary: #d8b25c;
+  --ion-color-primary-rgb: 216, 178, 92;
+  --ion-color-primary-contrast: #1a1204;
+  --ion-color-primary-contrast-rgb: 26, 18, 4;
+  --ion-color-primary-shade: #be9c51;
+  --ion-color-primary-tint: #dcbb6d;
+
+  --ion-color-secondary: #7a1a2d;
+  --ion-color-secondary-rgb: 122, 26, 45;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #6b1728;
+  --ion-color-secondary-tint: #87313f;
+
+  --ion-color-tertiary: #f3e6cc;
+  --ion-color-tertiary-rgb: 243, 230, 204;
+  --ion-color-tertiary-contrast: #14100a;
+  --ion-color-tertiary-contrast-rgb: 20, 16, 10;
+  --ion-color-tertiary-shade: #d6cab1;
+  --ion-color-tertiary-tint: #f4e9d3;
+
+  --ion-color-success: #4f9d69;
+  --ion-color-success-rgb: 79, 157, 105;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #458a5b;
+  --ion-color-success-tint: #61a777;
+
+  --ion-color-warning: #e0a94a;
+  --ion-color-warning-rgb: 224, 169, 74;
+  --ion-color-warning-contrast: #1a1204;
+  --ion-color-warning-contrast-rgb: 26, 18, 4;
+  --ion-color-warning-shade: #c59542;
+  --ion-color-warning-tint: #e3b45c;
+
+  --ion-color-danger: #d9635f;
+  --ion-color-danger-rgb: 217, 99, 95;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #bf5754;
+  --ion-color-danger-tint: #dd7370;
+
+  --ion-color-medium: #8d8fa3;
+  --ion-color-medium-rgb: 141, 143, 163;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #7c7e8f;
+  --ion-color-medium-tint: #989aab;
+
+  --ion-color-light: #e8e3d8;
+  --ion-color-light-rgb: 232, 227, 216;
+  --ion-color-light-contrast: #14100a;
+  --ion-color-light-contrast-rgb: 20, 16, 10;
+  --ion-color-light-shade: #ccc8bf;
+  --ion-color-light-tint: #ebe6dc;
+
+  /* Fundos e textos do tema escuro da biblioteca */
+  --ion-background-color: #0a0f1f;
+  --ion-background-color-rgb: 10, 15, 31;
+  --ion-text-color: #f5efe2;
+  --ion-text-color-rgb: 245, 239, 226;
+
+  --ion-toolbar-background: #0a0f1f;
+  --ion-toolbar-border-color: rgba(216, 178, 92, 0.28);
+  --ion-toolbar-color: #e8cf94;
+
+  --ion-item-background: #101832;
+  --ion-card-background: #17203f;
+
+  --ion-border-color: rgba(216, 178, 92, 0.24);
+}
